@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import os
@@ -133,6 +132,7 @@ def main():
     )
 
     competitions = set(cfg["automation"].get("competitions", []))
+    team_id = cfg["automation"].get("team_id")
 
     candidates_by_day = defaultdict(list)
 
@@ -145,7 +145,7 @@ def main():
 
             print(f"Searching fixtures for {day}...")
 
-            fixtures = api.fixtures_by_date(day)
+            fixtures = api.fixtures_by_date(day, team_id)
 
             for fixture in fixtures:
                 league_id = fixture.get("league", {}).get("id")
