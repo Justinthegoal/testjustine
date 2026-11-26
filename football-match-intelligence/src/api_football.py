@@ -1,4 +1,3 @@
-
 import os
 import time
 import requests
@@ -32,6 +31,10 @@ class APIFootball:
         # Avoid exceeding the approximate per-minute API limit.
         self.min_request_interval = 6.2
         self.last_request_time = 0
+
+        # Securite : nombre maximum de requetes par execution.
+        self.request_count = 0
+        self.max_requests = 90
 
     def wait_before_request(self):
         elapsed = time.monotonic() - self.last_request_time
@@ -72,8 +75,14 @@ class APIFootball:
         url = f"{self.base_url}/{endpoint.lstrip('/')}"
         last_error = None
 
+        if self.request_count >= self.max_requests:
+            raise APIFootballError(
+                "Daily API quota exhausted: local safety limit reached"
+            )
+
         for attempt in range(self.retries):
             self.wait_before_request()
+            self.request_count += 1
 
             try:
                 response = self.session.get(
@@ -180,7 +189,9 @@ class APIFootball:
             f"API request failed for {endpoint}: {last_error}"
         )
 
-    def fixtures_by_date(self, date):
+    def fixtures_by_date(self, date, team_id=None):
+        if team_id:
+            return self.get("fixtures", date=date, team=team_id)
         return self.get("fixtures", date=date)
 
     def fixture(self, fixture_id):
