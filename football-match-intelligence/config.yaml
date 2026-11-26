@@ -9,6 +9,8 @@ automation:
   lookback_days: 2
   days_ahead: 3
   timezone: Europe/Madrid
+  # ID API-Football du Paris Saint-Germain (equipe masculine).
+  team_id: 85
   # Empty = all competitions returned by the provider for the requested dates.
   # To limit coverage, list API-Football league IDs, e.g. [2, 3, 39, 140, 135, 78, 61].
   competitions: []
